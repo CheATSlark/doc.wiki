@@ -135,15 +135,34 @@ Direct Override
 ```
 
 
+(对于这些事情我喜欢造成void *，因为这是一个相对简单的类型相比较long，奇怪的函数指针类型，并且由于C的神奇，这个void*获得了正确的指针类型的涵盖。)
 
+接下来，替换原来的方法。像以前，关心两个事情，所以首先添加方法，然后如果存在一个替换存在的一个：
 
+```objective-c
+   if(!class_addMethod(self, @selector(drawRect:), (IMP)OverrideDrawRect, method_getTypeEncoding(origMethod)))
+}
+```
 
+最终，执行这个override。不像以前，这是一个新的函数，不是一个方法：
+```objective-c
+static void OverrideDrawRect(NSView *self, SEL _cmd, NSRect r)
+{
+   gOrigDrawRect(self, _cmd, r);
+   [[NSColor blueColor] set];
+   NSRectFill(r);
+}
+```
+有点粗糙，当时，但是它更简单和容易学习。
 
+The Obligatory Warning(强制警告)
+你不拥有在类上重写方法是一件危险的事情。通过打破讨论类的假定你的重写可能引起问题。如果可能的话避免它。如果你必须这么做，编写重写要格外小心/
 
+总结
+现在知道了在OC上所有方法重写的范围，包括一个在其他地方没讨论的编译。使用这个力量做好事，而不是作恶。
 
 
   
-
 
 
 
