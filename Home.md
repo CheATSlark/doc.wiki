@@ -141,6 +141,7 @@ Direct Override
 
 ```objective-c
    if(!class_addMethod(self, @selector(drawRect:), (IMP)OverrideDrawRect, method_getTypeEncoding(origMethod)))
+   method_setImplementation(origMethod, (IMP)OverrideDrawRect);
 }
 ```
 
