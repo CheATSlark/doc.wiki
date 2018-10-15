@@ -156,14 +156,35 @@ static void OverrideDrawRect(NSView *self, SEL _cmd, NSRect r)
 有点粗糙，当时，但是它更简单和容易学习。
 
 The Obligatory Warning(强制警告)
-你不拥有在类上重写方法是一件危险的事情。通过打破讨论类的假定你的重写可能引起问题。如果可能的话避免它。如果你必须这么做，编写重写要格外小心/
+你不拥有在类上重写方法是一件危险的事情。通过打破讨论类的假定你的重写可能引起问题。如果可能的话避免它。如果你必须这么做，编写重写要格外小心。
 
 总结
 现在知道了在OC上所有方法重写的范围，包括一个在其他地方没讨论的编译。使用这个力量做好事，而不是作恶。
 
 
-  
+Psyl at 2010-01-29 20:11:43:
+当在分类或仅在父类执行这个方法，没有必要用两个分开代码。
+runtime的函数 class_replaceMethod() 会处理，如果这个方法定义在分类中，然后替换被执行了，如果定义在一个父类然后这个函数把这个方法添加到分类中。所以仅仅需要检索“老的”执行（它可能在父类中执行）并且调用替换函数。
+mikeash at 2010-01-29 20:36:08:
+欧真棒，我确实忘了函数的这方面，并且它返回老的执行。所以直接重写的+load方法可以简写如下：
+```objective-c
+    Method origMethod = class_getInstanceMethod(self, @selector(drawRect:));
+    gOrigDrawRect =(void *)class_replaceMethod(self, @selector(drawRect:), (IMP)OverrideDrawRect, method_getTypeEncoding(origMethod))
+```
 
+Whitney Young at 2010-01-29 21:00:59:
+一个有趣的地方是swizzling的方法在NSResponder下列方法中失败：
+
+mouseEntered:
+mouseExited:
+mouseMoved:
+
+如果我记得没错，这些方法使用一个IMP，用来决定在_cmd问题上依据是什么。然而，当swizzle，传递override_mouseEntered 结束：作为_cmd 而不是已知的一个处理的值。
+
+既然传递的_cmd 正确，直接重写不用改遭受这样的问题。
+
+mikeash at 2010-01-29 22:24:08:
+我琢磨了给原来的方法错误的_cmd的潜在问题，但是还没实际遇到一个发生的地方，有趣！
 
 
 
