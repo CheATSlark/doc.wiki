@@ -141,7 +141,8 @@ Direct Override
 接下来，替换原来的方法。像以前，关心两个事情，所以首先添加方法，然后如果存在一个替换存在的一个：
 
 ```objective-c
-   if(!class_addMethod(self, @selector(drawRect:), (IMP)OverrideDrawRect, method_getTypeEncoding(origMethod)))
+ if(!class_addMethod(self, @selector(drawRect:), (IMP)OverrideDrawRect,
+   method_getTypeEncoding(origMethod)))
    method_setImplementation(origMethod, (IMP)OverrideDrawRect);
 }
 ```
